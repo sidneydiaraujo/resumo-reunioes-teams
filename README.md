@@ -1,18 +1,22 @@
 # resumo-reunioes-teams
 
-Skill do Claude Code que processa transcrições de reuniões do Microsoft Teams e gera um resumo estruturado salvo automaticamente no OneDrive.
+**Um Scrum Master que acompanha vários times passa o dia em reuniões e perde decisões, tarefas e pendências entre uma e outra. Esta skill do Claude Code transforma as transcrições do Microsoft Teams em resumos estruturados, salvos no OneDrive, que lembram o que ficou aberto de uma reunião para a outra.**
 
 ---
 
-## O que essa skill faz
+## O que ela faz
 
-1. Busca reuniões no seu calendário via Microsoft 365 (ou aceita arquivo `.vtt`/`.docx` exportado manualmente)
-2. Identifica o **teor da reunião** (daily, diagnóstico, operacional, estratégico, alinhamento, review, planning, workshop) e estrutura o resumo de forma inteligente — sem template fixo
-3. Rastreia **contextos entre reuniões**: problemas abertos numa daily aparecem como pendentes nas seguintes e são marcados como resolvidos quando encerrados
-4. Gera um documento `.docx` formatado e salva no OneDrive em `Reuniões dos Times/<time>/`
-5. Evita duplicidade: antes de processar, verifica se o resumo daquela reunião já existe no OneDrive
+1. Busca reuniões no seu calendário via Microsoft 365 (ou aceita arquivo `.vtt`/`.docx` exportado manualmente).
+2. Identifica o **teor da reunião** (daily, diagnóstico, operacional, estratégico, alinhamento, review, planning, workshop) e estrutura o resumo de acordo com ele, sem template fixo.
+3. Rastreia **contextos entre reuniões**: problemas abertos numa daily aparecem como pendentes nas seguintes e são marcados como resolvidos quando encerrados.
+4. Resolve referências vagas ("aquele ticket", "o problema de ontem") procurando IDs do Jira e o contexto das reuniões anteriores do mesmo time.
+5. Gera um documento `.docx` formatado e salva no OneDrive em `Reuniões dos Times/<time>/`.
+6. Evita duplicidade: antes de processar, verifica se o resumo daquela reunião já existe.
+7. Consolida a semana num relatório (JSON/HTML) que pode ser enviado por e-mail ou num canal do Teams, com script para agendamento semanal no Windows.
 
----
+## Stack
+
+Claude Code (skill em `SKILL.md`) · integração Microsoft 365 · Python 3.8+ (`msal`, `requests`, `python-docx`) · Microsoft Graph (OneDrive, e-mail e Teams) · PowerShell para o agendamento semanal
 
 ## Pré-requisitos
 
@@ -20,9 +24,7 @@ Skill do Claude Code que processa transcrições de reuniões do Microsoft Teams
 - Python 3.8 ou superior
 - Integração **Microsoft 365** habilitada no Claude Code
 
-> As dependências Python (`msal`, `requests`, `python-docx`) são instaladas automaticamente na primeira execução — não é necessário rodar `pip install` manualmente.
-
----
+> As dependências Python (`msal`, `requests`, `python-docx`) são instaladas automaticamente na primeira execução; não é preciso rodar `pip install`.
 
 ## Instalação
 
@@ -44,45 +46,39 @@ git clone https://github.com/sidneydiaraujo/resumo-reunioes-teams
 
 ### 2. Habilite a integração Microsoft 365 no Claude Code
 
-No Claude Code, acesse as configurações de integrações e habilite **Microsoft 365**. Na primeira vez, o Claude solicitará autenticação com sua conta corporativa.
+Nas configurações de integrações do Claude Code, habilite **Microsoft 365**. Na primeira vez, o Claude pede autenticação com a sua conta.
 
 ### 3. Reinicie o Claude Code
 
 Feche e reabra o Claude Code para carregar a skill.
 
----
-
 ## Como usar
 
-Basta pedir ao Claude Code:
+Peça ao Claude Code:
 
 ```
 "Resume as reuniões de hoje"
-"Faz o resumo da reunião de alinhamento do time Projetos"
+"Faz o resumo da reunião de alinhamento do time"
 "Processa essa transcrição: C:\Users\...\reuniao.vtt"
 "Salva o resumo da reunião de ontem no OneDrive"
 ```
 
 O Claude vai:
 1. Buscar a reunião no seu calendário (ou processar o arquivo fornecido)
-2. Verificar se já existe resumo salvo para evitar duplicidade
-3. Identificar o time se não estiver claro
-4. Gerar o `.docx` com resumo estruturado conforme o teor da reunião
-5. Salvar no OneDrive e retornar o link
-
----
+2. Verificar se já existe resumo salvo
+3. Identificar o time, se não estiver claro
+4. Gerar o `.docx` com o resumo estruturado conforme o teor da reunião
+5. Salvar no OneDrive e devolver o link
 
 ## Filtros de reuniões
 
 Na primeira execução, a skill pergunta como você quer filtrar as reuniões e salva a configuração em `skill_config.json` (arquivo local, não versionado). As opções incluem:
 
-- **Anfitriões autorizados** — processar apenas reuniões criadas por pessoas específicas
-- **Palavras-chave no título** — ignorar reuniões cujo título contenha determinados termos
-- **Times com rotina própria** — ignorar dailys, reviews e plannings de times com seus próprios Scrum Masters
+- **Anfitriões autorizados:** processar só reuniões criadas por pessoas específicas
+- **Palavras-chave no título:** ignorar reuniões cujo título contenha certos termos, ou incluir grupos pelo prefixo do título
+- **Times com rotina própria:** ignorar dailys, reviews e plannings de times que já têm o seu Scrum Master
 
-Consulte `skill_config.example.json` para ver a estrutura completa de configuração.
-
----
+Veja `skill_config.example.json` para a estrutura completa.
 
 ## Estrutura do projeto
 
@@ -90,20 +86,24 @@ Consulte `skill_config.example.json` para ver a estrutura completa de configura�
 resumo-reunioes-teams/
 ├── SKILL.md                        # Definição da skill (lida pelo Claude)
 ├── skill_config.example.json       # Modelo de configuração de filtros
-├── scripts/
-│   ├── create_docx_smart.py        # Gera .docx no formato inteligente (padrão)
-│   ├── create_docx_diagnostico.py  # Gera .docx no formato diagnóstico
-│   ├── create_docx.py              # Gera .docx no formato legado
-│   ├── onedrive_upload.py          # Faz upload para o OneDrive
-│   ├── parse_transcript.py         # Processa arquivos .vtt e .docx locais
-│   ├── send_report.py              # Envia relatório semanal consolidado
-│   ├── weekly_consolidate.py       # Consolida reuniões da semana em JSON/HTML
-│   └── weekly_report_task.ps1      # Script para agendamento semanal automático
-└── README.md
+└── scripts/
+    ├── create_docx_smart.py        # Gera .docx no formato inteligente (padrão)
+    ├── create_docx_diagnostico.py  # Gera .docx no formato diagnóstico
+    ├── create_docx.py              # Gera .docx no formato legado
+    ├── onedrive_upload.py          # Faz upload para o OneDrive
+    ├── parse_transcript.py         # Processa arquivos .vtt e .docx locais
+    ├── send_report.py              # Envia o relatório semanal consolidado
+    ├── weekly_consolidate.py       # Consolida as reuniões da semana em JSON/HTML
+    └── weekly_report_task.ps1      # Agendamento semanal automático
 ```
 
----
+## Status
 
-## Integração com reunioes-consulta
+Em uso pelo autor. O repositório não tem versão numerada nem arquivo de licença; o histórico de mudanças está nos commits.
 
-Após salvar resumos, você pode consultar o conteúdo das reuniões em linguagem natural ("o que foi decidido sobre X?", "quais são os próximos passos do time B2B?"). Isso usa a skill complementar **[reunioes-consulta](https://github.com/sidneydiaraujo/reunioes-consulta)** — instale-a também para ter o fluxo completo.
+## O que este projeto mostra
+
+- **Gestão ágil:** a rotina real de um Scrum Master com vários times (dailys, plannings, reviews, alinhamentos) virou um fluxo que guarda decisões e pendências sem depender da memória de ninguém.
+- **IA aplicada:** a IA identifica o tipo da reunião, escolhe a estrutura do resumo e liga o que foi dito hoje ao que ficou aberto nas reuniões anteriores.
+- **Automação:** integração com Microsoft 365 e Microsoft Graph, relatório semanal consolidado e agendamento no Windows.
+- **Produto:** configuração guiada na primeira execução e filtros para cada contexto de time, sem editar código.

@@ -99,7 +99,7 @@ Para cada evento, verifique na ordem abaixo e pare na primeira regra que bater:
 Há dois modos de obter a transcrição — prefira sempre o Modo A:
 
 **Modo A — Direto pelo MCP (sem arquivo)** ← preferencial
-O usuário pode pedir "resume as reuniões de hoje" ou "faz o resumo da reunião X" sem fornecer nenhum arquivo.
+Usa o conector Microsoft 365 (MCP) do Claude, ligado com a conta Microsoft 365 do usuário. O usuário pode pedir "resume as reuniões de hoje" ou "faz o resumo da reunião X" sem fornecer nenhum arquivo.
 
 1. Busque as reuniões no calendário com `mcp__claude_ai_Microsoft_365__outlook_calendar_search`
 2. Leia o evento completo com `mcp__claude_ai_Microsoft_365__read_resource` usando o URI do evento

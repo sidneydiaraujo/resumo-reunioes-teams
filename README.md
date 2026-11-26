@@ -6,13 +6,25 @@
 
 ## O que ela faz
 
-1. Busca reuniões no seu calendário via Microsoft 365 (ou aceita arquivo `.vtt`/`.docx` exportado manualmente).
+1. Busca as reuniões e as transcrições pelo conector Microsoft 365 (MCP) do Claude, ou aceita um arquivo `.vtt`/`.docx` exportado do Teams.
 2. Identifica o **teor da reunião** (daily, diagnóstico, operacional, estratégico, alinhamento, review, planning, workshop) e estrutura o resumo de acordo com ele, sem template fixo.
 3. Rastreia **contextos entre reuniões**: problemas abertos numa daily aparecem como pendentes nas seguintes e são marcados como resolvidos quando encerrados.
 4. Resolve referências vagas ("aquele ticket", "o problema de ontem") procurando IDs do Jira e o contexto das reuniões anteriores do mesmo time.
 5. Gera um documento `.docx` formatado e salva no OneDrive em `Reuniões dos Times/<time>/`.
 6. Evita duplicidade: antes de processar, verifica se o resumo daquela reunião já existe.
 7. Consolida a semana num relatório (JSON/HTML) que pode ser enviado por e-mail ou num canal do Teams, com script para agendamento semanal no Windows.
+
+## Como obter as transcrições
+
+**Caminho recomendado: o conector Microsoft 365 (MCP) do Claude.** Com o conector ligado na sua conta Microsoft 365, você não precisa baixar nada. A skill:
+
+1. busca as reuniões no seu calendário do Outlook pelo conector;
+2. lê o evento e pega o endereço da transcrição da reunião;
+3. lê a transcrição pelo mesmo conector e segue para o resumo.
+
+Limites que valem para esse caminho: a reunião precisa ter sido gravada com transcrição; reuniões em que você não é organizador podem não liberar a transcrição; dailys recorrentes costumam vir sem transcrição pela API.
+
+**Alternativa: arquivo baixado.** Se a reunião não tiver transcrição disponível pelo conector, ou se você não tiver o conector, baixe a transcrição no Teams (`.vtt` ou `.docx`) e passe o caminho do arquivo. O script `scripts/parse_transcript.py` extrai o texto.
 
 ## Stack
 
